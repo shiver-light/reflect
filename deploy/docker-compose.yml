@@ -1,0 +1,46 @@
+services:
+  stun:
+    image: coturn/coturn:4.6.2-alpine
+    container_name: reflect-stun
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./coturn-stun-only.conf:/etc/coturn/turnserver.conf:ro
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+
+  reflect-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    container_name: reflect-server
+    restart: unless-stopped
+    environment:
+      REFLECT_LISTEN_ADDR: ":8080"
+      REFLECT_STUN_URLS: "${REFLECT_STUN_URLS:-stun:stun.l.google.com:19302}"
+      REFLECT_SESSION_TTL_SEC: "${REFLECT_SESSION_TTL_SEC:-300}"
+      REFLECT_CONFIRM_TIMEOUT_SEC: "${REFLECT_CONFIRM_TIMEOUT_SEC:-60}"
+      REFLECT_RECONNECT_GRACE_SEC: "${REFLECT_RECONNECT_GRACE_SEC:-15}"
+      REFLECT_ALLOWED_ORIGINS: "${REFLECT_ALLOWED_ORIGINS:-*}"
+    ports:
+      - "8080:8080"
+
+  reflect-web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    container_name: reflect-web
+    restart: unless-stopped
+    depends_on:
+      - reflect-server
+    ports:
+      - "3000:80"
+
+  reflect-cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: reflect-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    network_mode: host
+    volumes:
+      - ./secrets/cloudflared_token:/run/secrets/cloudflared_token:ro
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/cloudflared_token"]

@@ -1,0 +1,99 @@
+name: Reflect
+options:
+  bundleIdPrefix: com.reflect
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: P5XP9MKCP2
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Must be globally unique on Apple Developer portal; change if registering under another team.
+    REFLECT_BUNDLE_ID: com.p5xp9mkcp2.reflect
+    REFLECT_APP_GROUP: group.com.p5xp9mkcp2.reflect
+    REFLECT_STUN_URL: "stun:43.142.245.121:3478"
+  configs:
+    Debug:
+      REFLECT_WS_URL: "ws://43.142.245.121:3000/ws"
+      REFLECT_SHARE_BASE_URL: "http://43.142.245.121:3000"
+    Release:
+      REFLECT_WS_URL: "wss://reflect.shiverlight.date/ws"
+      REFLECT_SHARE_BASE_URL: "https://reflect.shiverlight.date"
+packages:
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    exactVersion: 125.0.0
+targets:
+  ReflectApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: ReflectApp
+        excludes:
+          - Info.plist
+          - Info-Debug.plist
+      - path: Shared
+    entitlements:
+      path: ReflectApp/ReflectApp.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(REFLECT_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_NAME: Reflect
+        PRODUCT_BUNDLE_IDENTIFIER: $(REFLECT_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Debug:
+          INFOPLIST_FILE: ReflectApp/Info-Debug.plist
+        Release:
+          INFOPLIST_FILE: ReflectApp/Info.plist
+    dependencies:
+      - package: WebRTC
+        product: WebRTC
+      - target: ReflectBroadcastExtension
+        embed: true
+        codeSign: true
+  ReflectBroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ReflectBroadcastExtension
+        excludes:
+          - Info.plist
+          - Info-Debug.plist
+      - path: Shared
+      - path: ReflectApp/Signaling/SignalingClient.swift
+      - path: ReflectApp/WebRTC/PeerTransport.swift
+    entitlements:
+      path: ReflectBroadcastExtension/ReflectBroadcastExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(REFLECT_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(REFLECT_BUNDLE_ID).broadcast
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Debug:
+          INFOPLIST_FILE: ReflectBroadcastExtension/Info-Debug.plist
+        Release:
+          INFOPLIST_FILE: ReflectBroadcastExtension/Info.plist
+    dependencies:
+      - package: WebRTC
+        product: WebRTC
+      - sdk: ReplayKit.framework
+schemes:
+  Reflect:
+    build:
+      targets:
+        ReflectApp: all
+        ReflectBroadcastExtension: all
+    run:
+      config: Debug

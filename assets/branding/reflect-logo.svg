@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect id="bg" x="0" y="0" width="1024" height="1024" rx="224" fill="#101010"/>
+  <rect id="plane-back" x="240" y="240" width="392" height="464" rx="64" fill="#737373"/>
+  <rect id="plane-cutout" x="364" y="292" width="448" height="520" rx="84" fill="#101010"/>
+  <rect id="plane-front" x="392" y="320" width="392" height="464" rx="64" fill="#F5F5F5"/>
+</svg>
